@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>CEZEI - Cálculo de Áreas e Proposta</title>
+  <style>
+    :root {
+      --bg: #f7f6f2;
+      --surface: #f9f8f5;
+      --surface2: #fbfbf9;
+      --border: #d4d1ca;
+      --text: #28251d;
+      --muted: #6d6b66;
+      --primary: #01696f;
+      --primary-dark: #0c4e54;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    h1 { margin: 0 0 4px; font-size: 22px; }
+    h2 { margin: 0 0 8px; font-size: 18px; }
+    p { margin: 0 0 6px; }
+    .subtitle { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
+
+    .layout {
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+    .col {
+      flex: 1 1 320px;
+      min-width: 320px;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px 16px;
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+    input {
+      width: 100%;
+      padding: 6px 8px;
+      margin-top: 2px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      font-size: 13px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 520px;
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      font-size: 13px;
+      line-height: 1.5;
+      resize: vertical;
+      white-space: pre-wrap;
+    }
+    .actions {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    button {
+      padding: 7px 12px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--primary);
+      color: #fff;
+    }
+    button.secondary {
+      background: var(--surface2);
+      border-color: var(--border);
+      color: var(--text);
+    }
+    button:hover {
+      background: var(--primary-dark);
+      color: #fff;
+    }
+    button.secondary:hover {
+      background: #ece9e3;
+      color: var(--text);
+    }
+    .resultado {
+      margin-top: 10px;
+      padding: 8px;
+      font-size: 13px;
+      background: var(--surface2);
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    .resultado p { margin: 2px 0; }
+  </style>
+</head>
+<body>
+  <h1>Cálculo de Áreas e Proposta - CEZEI</h1>
+  <p class="subtitle">
+    Arquivo único com cálculo de locação, condomínio e IPTU e texto completo da proposta, com saída em Word para edição final.
+  </p>
+
+  <div class="layout">
+    <!-- COLUNA ESQUERDA – DADOS E CÁLCULO -->
+    <div class="col">
+      <div class="panel">
+        <h2>Dados da empresa e do cliente</h2>
+        <label>Empresa</label>
+        <input id="empresa" value="Expandh / CEZEI">
+
+        <label>Responsável</label>
+        <input id="responsavel" value="César Solano">
+
+        <label>Cargo</label>
+        <input id="cargo" value="Diretor">
+
+        <label>Cidade e data</label>
+        <input id="cidadeData" value="Sertãozinho (SP), 06 de maio de 2026">
+
+        <label>Cliente</label>
+        <input id="cliente" value="Tequaly Técnica Industrial Ltda.">
+
+        <label>Contato (A/C)</label>
+        <input id="contato" value="Sr. André">
+      </div>
+
+      <div class="panel">
+        <h2>Cálculo</h2>
+
+        <label>Área descoberta (m²)</label>
+        <input id="areaDescoberta" type="number" step="0.01" value="3591.50">
+
+        <label>Área coberta (m²)</label>
+        <input id="areaCoberta" type="number" step="0.01" value="20.00">
+
+        <label>Valor locatício (R$/m²)</label>
+        <input id="valorM2" type="number" step="0.01" value="2.31">
+
+        <label>Condomínio médio (R$/m²)</label>
+        <input id="condMedio" type="number" step="0.01" value="2.59">
+
+        <label>IPTU anual (R$)</label>
+        <input id="iptuAnual" type="number" step="0.01" value="461.74">
+
+        <label>Prazo (meses)</label>
+        <input id="prazo" type="number" step="1" value="36">
+
+        <label>Índice de reajuste</label>
+        <input id="indice" value="IPCA">
+
+        <label>Validade da proposta (dias)</label>
+        <input id="validade" type="number" step="1" value="7">
+
+        <div class="actions">
+          <button id="btnCalcular">Atualizar cálculos</button>
+          <button class="secondary" id="btnPreencherTexto">Preencher texto com valores</button>
+          <button class="secondary" id="btnWord">Gerar arquivo Word</button>
+        </div>
+
+        <div class="resultado" id="resultado">
+          <!-- resumo dos cálculos aparece aqui -->
+        </div>
+      </div>
+    </div>
+
+    <!-- COLUNA DIREITA – TEXTO EDITÁVEL DA PROPOSTA -->
+    <div class="col">
+      <div class="panel">
+        <h2>Texto da proposta (editável)</h2>
+        <textarea id="textoProposta">
+{{CIDADE_DATA}}
+
+À
+{{CLIENTE}}
+A/C {{CONTATO}}
+
+PROPOSTA DE LOCAÇÃO
+Área de Terra Nua – {{AREA_TOTAL}} m²
+
+Assunto: Proposta Comercial para Locação
+Cliente: {{CLIENTE}}
+Área Total: {{AREA_TOTAL}} m²
+
+1. Condições Comerciais
+
+Valor locatício
+
+- Valor de referência do m²: {{VALOR_M2}}/m²
+
+- Valor mensal da locação:
+
+{{AREA_TOTAL}} m² x {{VALOR_M2}} = {{VALOR_LOCACAO_MENSAL}}/mês
+
+IPTU
+
+Referente à área coberta de {{AREA_COBERTA}} m²:
+
+{{IPTU_ANUAL}}/ano
+ou
+{{IPTU_PARCELAS}}
+
+Condomínio
+
+Valor médio praticado: {{COND_MEDIO}}/m²
+
+Critério de cobrança para áreas nuas:
+
+- Área coberta: cobrança integral (100%)
+
+- Área sem cobertura: cobrança equivalente a 60%
+
+Cálculo estimado:
+
+Área nua:
+{{FORMULA_COND_DESC}} = {{VALOR_COND_DESC}}
+
+Área coberta:
+{{FORMULA_COND_COB}} = {{VALOR_COND_COB}}
+
+Valor estimado mensal do condomínio:
+{{VALOR_COND_TOTAL}}/mês
+
+Observação Importante
+
+O pagamento do IPTU e do condomínio será devido a partir da assinatura do contrato de locação. Eventual período de carência negociado será aplicado exclusivamente sobre o valor do aluguel, não abrangendo encargos acessórios.
+
+2. Prazo Contratual e Reajuste
+
+Prazo sugerido para locação:
+
+{{PRAZO_MESES}} ({{PRAZO_MESES_EXTENSO}}) meses
+
+Podendo ser renovado mediante comum acordo entre as partes.
+
+Reajuste
+
+O valor locatício será reajustado anualmente pelo índice:
+
+- {{INDICE_REAJUSTE}}, ou
+
+- outro índice oficial que venha a substituí-lo
+
+3. Características do Imóvel
+
+- Área total: {{AREA_TOTAL}} m²
+
+- Área predominantemente plana
+
+- Pequena cobertura existente com aproximadamente {{AREA_COBERTA}} m²
+
+- Espaço adequado para operações, armazenagem e futuras adequações conforme necessidade operacional da locatária
+
+4. Benfeitorias e Adequações
+
+Caso haja necessidade de execução de benfeitorias, cercamentos, instalações ou adequações no imóvel, deverão ser observadas as seguintes condições:
+
+As benfeitorias deverão:
+
+- Possuir caráter estrutural e/ou funcional
+
+- Ser previamente aprovadas pelo locador
+
+- Estar em conformidade com as normas técnicas e legais aplicáveis
+
+Condição Negocial
+
+Os investimentos realizados poderão ser negociados para amortização mediante concessão de carência no pagamento do aluguel, condicionados a:
+
+- Apresentação prévia dos orçamentos
+
+- Aprovação formal do locador
+
+- Comprovação da efetiva execução das obras
+
+Observação
+
+As benfeitorias aprovadas deverão ser integralmente concluídas dentro do período de carência eventualmente concedido.
+
+5. Obrigações Operacionais e Licenças
+
+Toda e qualquer licença operacional, ambiental, municipal ou específica necessária para o exercício das atividades da locatária será de sua exclusiva responsabilidade, inclusive quanto às adequações eventualmente exigidas pelos órgãos competentes.
+
+6. Garantias Locatícias
+
+Poderão ser aceitas as seguintes modalidades de garantia:
+
+- Seguro-fiança
+
+- Caução (título de capitalização ou fundo de investimento)
+
+- Outras modalidades poderão ser analisadas conforme perfil cadastral e capacidade financeira da locatária
+
+7. Preferência para Renovação
+
+Havendo interesse mútuo e adimplemento regular das obrigações contratuais, poderá ser concedida preferência para renovação da locação, mediante negociação entre as partes.
+
+8. Validade da Proposta
+
+A presente proposta comercial possui validade de:
+
+{{VALIDADE_DIAS}} ({{VALIDADE_DIAS_EXTENSO}}) dias corridos, contados da presente data.
+
+9. Considerações Finais
+
+A presente proposta possui caráter comercial e está sujeita à análise cadastral, aprovação do locador e posterior formalização contratual.
+
+Será uma satisfação para {{EMPRESA}} participar deste projeto, colocando-se como parceira para construção de uma relação sólida, transparente e duradoura.
+
+Permanecemos à inteira disposição para esclarecimentos adicionais e eventuais ajustes necessários para viabilização da operação.
+
+{{RESPONSAVEL}}
+{{CARGO}}
+        </textarea>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const brl = new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
+    const dec = new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+    function numeroPorExtenso(n) {
+      if (n === 36) return 'trinta e seis';
+      if (n === 7) return 'sete';
+      return String(n);
+    }
+
+    function calcular() {
+      const areaDesc = Number(document.getElementById('areaDescoberta').value || 0);
+      const areaCob  = Number(document.getElementById('areaCoberta').value || 0);
+      const areaTot  = areaDesc + areaCob;
+      const valorM2  = Number(document.getElementById('valorM2').value || 0);
+      const condMed  = Number(document.getElementById('condMedio').value || 0);
+      const iptuAnual = Number(document.getElementById('iptuAnual').value || 0);
+
+      const aluguel = areaTot * valorM2;
+
+      const percDesc = 0.60;
+      const percCob  = 1.00;
+      const condDesc = areaDesc * condMed * percDesc;
+      const condCob  = areaCob  * condMed * percCob;
+      const condTot  = condDesc + condCob;
+
+      const iptuParcela = iptuAnual / 10;
+
+      const res = document.getElementById('resultado');
+      res.innerHTML = `
+        <p><strong>Área total:</strong> ${dec.format(areaTot)} m²</p>
+        <p><strong>Valor mensal da locação:</strong> ${brl.format(aluguel)}</p>
+        <p><strong>Condomínio estimado:</strong> ${brl.format(condTot)}/mês</p>
+        <p><strong>IPTU:</strong> ${brl.format(iptuAnual)}/ano ou ${brl.format(iptuParcela)} em 10 parcelas</p>
+      `;
+
+      return {
+        areaTot, areaDesc, areaCob,
+        valorM2, condMed,
+        aluguel, condDesc, condCob, condTot,
+        iptuAnual, iptuParcela
+      };
+    }
+
+    function preencherTexto() {
+      const vals = calcular();
+
+      let txt = document.getElementById('textoProposta').value;
+
+      const cidadeData = document.getElementById('cidadeData').value;
+      const cliente  = document.getElementById('cliente').value;
+      const contato  = document.getElementById('contato').value;
+      const prazoNum = Number(document.getElementById('prazo').value || 0);
+      const indice   = document.getElementById('indice').value || 'IPCA';
+      const validadeNum = Number(document.getElementById('validade').value || 0);
+      const empresa  = document.getElementById('empresa').value;
+      const responsavel = document.getElementById('responsavel').value;
+      const cargo = document.getElementById('cargo').value;
+
+      txt = txt
+        .replace(/{{CIDADE_DATA}}/g, cidadeData)
+        .replace(/{{CLIENTE}}/g, cliente)
+        .replace(/{{CONTATO}}/g, contato)
+        .replace(/{{AREA_TOTAL}}/g, dec.format(vals.areaTot))
+        .replace(/{{AREA_COBERTA}}/g, dec.format(vals.areaCob))
+        .replace(/{{VALOR_M2}}/g, brl.format(vals.valorM2))
+        .replace(/{{VALOR_LOCACAO_MENSAL}}/g, brl.format(vals.aluguel))
+        .replace(/{{IPTU_ANUAL}}/g, brl.format(vals.iptuAnual))
+        .replace(/{{IPTU_PARCELAS}}/g, `10 parcelas de ${brl.format(vals.iptuParcela)}`)
+        .replace(/{{COND_MEDIO}}/g, brl.format(vals.condMed))
+        .replace(/{{FORMULA_COND_DESC}}/g,
+          `${dec.format(vals.areaDesc)} m² × ${brl.format(vals.condMed)} × 60%`)
+        .replace(/{{VALOR_COND_DESC}}/g, brl.format(vals.condDesc))
+        .replace(/{{FORMULA_COND_COB}}/g,
+          `${dec.format(vals.areaCob)} m² × ${brl.format(vals.condMed)} × 100%`)
+        .replace(/{{VALOR_COND_COB}}/g, brl.format(vals.condCob))
+        .replace(/{{VALOR_COND_TOTAL}}/g, brl.format(vals.condTot))
+        .replace(/{{PRAZO_MESES}}/g, prazoNum.toString())
+        .replace(/{{PRAZO_MESES_EXTENSO}}/g, numeroPorExtenso(prazoNum))
+        .replace(/{{INDICE_REAJUSTE}}/g, indice)
+        .replace(/{{VALIDADE_DIAS}}/g, validadeNum.toString())
+        .replace(/{{VALIDADE_DIAS_EXTENSO}}/g, numeroPorExtenso(validadeNum))
+        .replace(/{{EMPRESA}}/g, empresa)
+        .replace(/{{RESPONSAVEL}}/g, responsavel)
+        .replace(/{{CARGO}}/g, cargo);
+
+      document.getElementById('textoProposta').value = txt;
+    }
+
+    function gerarWord() {
+      const titulo = 'Proposta-CEZEI';
+      const conteudo = document.getElementById('textoProposta').value
+        .replace(/\n/g, '<br>');
+
+      const html =
+        '<html><head><meta charset="UTF-8"></head><body>' +
+        conteudo +
+        '</body></html>';
+
+      const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${titulo}.doc`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById('btnCalcular').addEventListener('click', calcular);
+    document.getElementById('btnPreencherTexto').addEventListener('click', preencherTexto);
+    document.getElementById('btnWord').addEventListener('click', gerarWord);
+
+    // cálculo inicial
+    calcular();
+  </script>
+</body>
+</html>
